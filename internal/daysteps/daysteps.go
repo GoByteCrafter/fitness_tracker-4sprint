@@ -18,8 +18,6 @@ const (
 )
 
 func parsePackage(data string) (int, time.Duration, error) {
-	// TODO: реализовать функцию
-
 	// парсинг строки data в слайс {шаги продолжительность}
 	strParse := strings.Split(data, ",")
 	if len(strParse) != 2 {
@@ -28,36 +26,37 @@ func parsePackage(data string) (int, time.Duration, error) {
 	// преобразование шагов в int
 	steps, err := strconv.Atoi(strParse[0])
 	if err != nil {
-		return 0, 0, fmt.Errorf("ошибка parsePackage --> strconv.Atoi: %v", err)
-	} else if steps <= 0 {
+		return 0, 0, fmt.Errorf("ошибка parsePackage --> strconv.Atoi: %w", err)
+	}
+	if steps <= 0 {
 		return 0, 0, errors.New("ошибка parsePackage --> количество шагов не может быть отрицательным или нулевым значением")
 	}
 	// преобразование продолжительности в time.Duration в формате XXhXXm
 	duration, err := time.ParseDuration(strParse[1])
 	if err != nil {
-		return 0, 0, fmt.Errorf("ошибка parsePackage --> time.ParseDuration: %v", err)
-	} else if duration <= 0 {
+		return 0, 0, fmt.Errorf("ошибка parsePackage --> time.ParseDuration: %w", err)
+	}
+	if duration <= 0 {
 		return 0, 0, errors.New("ошибка parsePackage --> продолжительность не может быть отрицательной")
 	}
 	return steps, duration, nil
 }
 
 func DayActionInfo(data string, weight, height float64) string {
-	// TODO: реализовать функцию
 	var result string
 
 	// получение количество шагов и продолжитиельности прогулки
 	steps, duration, err := parsePackage(data)
 	if err != nil {
-		fmt.Printf("ошибка DayActionInfo --> parsePackage: %v", err)
+		fmt.Println(err)
 		return result
 	}
 	if steps <= 0 {
-		fmt.Printf("ошибка DayActionInfo --> parsePackage: количество шагов не может быть отрицательным или нулевым значением")
+		fmt.Println("ошибка DayActionInfo --> parsePackage: количество шагов не может быть отрицательным или нулевым значением")
 		return result
 	}
 	if weight <= 0 || height <= 0 {
-		fmt.Printf("ошибка DayActionInfo --> вес и(или) рост не могут быть отрицательными или нулевыми значениями")
+		fmt.Println("ошибка DayActionInfo --> вес и(или) рост не могут быть отрицательными или нулевыми значениями")
 		return result
 	}
 	// подсчет дистанции
@@ -66,7 +65,7 @@ func DayActionInfo(data string, weight, height float64) string {
 	// подстчет калорий
 	cal, err := spentcalories.WalkingSpentCalories(steps, weight, height, duration)
 	if err != nil {
-		fmt.Printf("ошибка DayActionInfo --> WalkingSpentCalories: %v", err)
+		fmt.Println(err)
 		return result
 	}
 
